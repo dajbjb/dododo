@@ -15,7 +15,6 @@ function createHeart() {
     heart.style.animationDuration = duration + "s";
 
     // Randomize Size
-    const size = Math.random() * 0.5 + 0.5;
     heart.style.opacity = Math.random() * 0.5 + 0.1;
 
     const bg = document.getElementById('love-background');
@@ -111,13 +110,89 @@ setInterval(updateClock, 1000);
 updateClock();
 
 /**
- * Gallery & Memories Logic - PERSISTENCE & TOGGLE
+ * Gallery & Memories Logic - PERSISTENCE & COMPRESSION
  */
 let memories = JSON.parse(localStorage.getItem('kingdom_memories')) || [];
+
+// Add Sample Data if empty
+if (memories.length === 0) {
+    const samples = [
+        {
+            id: 1704540000001,
+            text: "ערב רומנטי בלתי נשכח מתחת לאור הנרות. הטעמים, המוזיקה והאווירה היו פשוט מושלמים.",
+            themeColor: 'rgba(224, 191, 184, 0.4)',
+            isCollapsed: false,
+            images: [
+                { src: "https://images.unsplash.com/photo-1559339352-11d035aa65de?auto=format&fit=crop&w=800&q=80", frame: 'frame-classic-gold', filter: 'ai-filter-0' },
+                { src: "https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=800&q=80", frame: 'frame-modern-glass', filter: 'ai-filter-1' }
+            ]
+        },
+        {
+            id: 1704540000002,
+            text: "השקיעה הכי יפה שראינו בשנה האחרונה. רגע של שקט מול עוצמתו של הים.",
+            themeColor: 'rgba(242, 210, 189, 0.4)',
+            isCollapsed: true,
+            images: [
+                { src: "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=800&q=80", frame: 'frame-polaroid', filter: 'ai-filter-2' }
+            ]
+        },
+        {
+            id: 1704540000003,
+            text: "זמן יצירה וריכוז. הממלכה הטכנולוגית שלי במיטבה.",
+            themeColor: 'rgba(44, 62, 80, 0.4)',
+            isCollapsed: true,
+            images: [
+                { src: "https://images.unsplash.com/photo-1498050108023-c5249f4df085?auto=format&fit=crop&w=800&q=80", frame: 'frame-minimal-rose', filter: 'ai-filter-0' },
+                { src: "https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=80", frame: 'frame-modern-glass', filter: 'ai-filter-3' }
+            ]
+        },
+        {
+            id: 1704540000004,
+            text: "טיול בוקר ביער הקסום. האוויר נקי והנשימה עמוקה.",
+            themeColor: 'rgba(76, 161, 175, 0.4)',
+            isCollapsed: true,
+            images: [
+                { src: "https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=800&q=80", frame: 'frame-classic-gold', filter: 'ai-filter-2' }
+            ]
+        }
+    ];
+    memories = samples;
+    localStorage.setItem('kingdom_memories', JSON.stringify(memories));
+}
+
 let currentDraftImages = [];
 
 function syncStorage() {
-    localStorage.setItem('kingdom_memories', JSON.stringify(memories));
+    try {
+        localStorage.setItem('kingdom_memories', JSON.stringify(memories));
+    } catch (e) {
+        console.error("Storage limit reached.");
+    }
+}
+
+/**
+ * AI Image Compression Logic
+ * Ensures images load fast and don't break LocalStorage limits.
+ */
+async function compressImage(base64Str, maxWidth = 800) {
+    return new Promise((resolve) => {
+        const img = new Image();
+        img.src = base64Str;
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const scale = maxWidth / img.width;
+            if (scale < 1) {
+                canvas.width = maxWidth;
+                canvas.height = img.height * scale;
+            } else {
+                canvas.width = img.width;
+                canvas.height = img.height;
+            }
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            resolve(canvas.toDataURL('image/jpeg', 0.7));
+        };
+    });
 }
 
 const galleryUpload = document.getElementById('gallery-upload');
@@ -133,16 +208,23 @@ const memoriesList = document.getElementById('memories-list');
 
 // 1. Image Selection & Preview
 if (galleryUpload) {
-    galleryUpload.addEventListener('change', (e) => {
+    galleryUpload.addEventListener('change', async (e) => {
         const files = Array.from(e.target.files).slice(0, 5 - currentDraftImages.length);
-        files.forEach(file => {
+        const aiLoader = document.getElementById('ai-loader');
+        if (aiLoader) aiLoader.style.display = 'flex';
+
+        for (const file of files) {
             const reader = new FileReader();
-            reader.onload = (event) => {
-                currentDraftImages.push(event.target.result);
-                renderDraftPreview();
-            };
-            reader.readAsDataURL(file);
-        });
+            const rawData = await new Promise(r => {
+                reader.onload = (ev) => r(ev.target.result);
+                reader.readAsDataURL(file);
+            });
+            const compressed = await compressImage(rawData);
+            currentDraftImages.push(compressed);
+        }
+
+        if (aiLoader) aiLoader.style.display = 'none';
+        renderDraftPreview();
         if (previewArea) previewArea.style.display = 'block';
     });
 }
@@ -214,7 +296,7 @@ if (confirmPostBtn) {
             renderMemories();
             const viewTab = document.querySelector('[data-gallery-tab="view"]');
             if (viewTab) viewTab.click();
-        }, 2200);
+        }, 1500);
     });
 }
 
@@ -237,9 +319,9 @@ function renderMemories() {
                     </div>
                 </div>
                 <div class="memory-actions">
-                    <button class="action-btn toggle-btn" onclick="toggleExpand(${memory.id})"><i class="fa-solid ${memory.isCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'}"></i></button>
-                    <button class="action-btn" onclick="editMemoryText(${memory.id})"><i class="fa-solid fa-pen-nib"></i></button>
-                    <button class="action-btn delete" onclick="deleteMemory(${memory.id})"><i class="fa-solid fa-trash-can"></i></button>
+                    <button class="action-btn toggle-btn" onclick="toggleExpand(${memory.id})" title="הגדל/הקטן"><i class="fa-solid ${memory.isCollapsed ? 'fa-chevron-down' : 'fa-chevron-up'}"></i></button>
+                    <button class="action-btn" onclick="editMemoryText(${memory.id})" title="ערוך טקסט"><i class="fa-solid fa-pen-nib"></i></button>
+                    <button class="action-btn delete" onclick="deleteMemory(${memory.id})" title="מחק זיכרון"><i class="fa-solid fa-trash-can"></i></button>
                 </div>
             </div>
             <div class="memory-content">
@@ -281,18 +363,23 @@ window.deleteImageFromMemory = (memId, imgIdx) => {
 
 window.addImageToMemoryPrompt = (id) => {
     const i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*';
-    i.onchange = (e) => {
-        const f = e.target.files[0];
-        if (f) {
-            const r = new FileReader();
-            r.onload = (ev) => {
-                const mem = memories.find(m => m.id === id);
-                if (mem.images.length < 5) {
-                    mem.images.push({ src: ev.target.result, frame: 'frame-modern-glass', filter: 'ai-filter-0' });
-                    syncStorage(); renderMemories();
-                }
-            };
-            r.readAsDataURL(f);
+    i.onchange = async (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            const aiLoader = document.getElementById('ai-loader');
+            if (aiLoader) aiLoader.style.display = 'flex';
+            const reader = new FileReader();
+            const rawData = await new Promise(r => {
+                reader.onload = (ev) => r(ev.target.result);
+                reader.readAsDataURL(file);
+            });
+            const compressed = await compressImage(rawData);
+            const mem = memories.find(m => m.id === id);
+            if (mem.images.length < 5) {
+                mem.images.push({ src: compressed, frame: 'frame-modern-glass', filter: 'ai-filter-0' });
+                syncStorage(); renderMemories();
+            }
+            if (aiLoader) aiLoader.style.display = 'none';
         }
     };
     i.click();
