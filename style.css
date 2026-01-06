@@ -635,44 +635,81 @@ body::before {
     margin-bottom: 25px;
 }
 
-#gallery-text {
+/* Premium Save/Post Button */
+.post-button {
     width: 100%;
-    background: transparent;
-    border: none;
-    color: white;
+    padding: 20px;
+    margin-top: 25px;
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: linear-gradient(135deg, var(--rose-gold) 0%, #b3928c 100%);
+    color: #33211e;
     font-family: 'Montserrat', sans-serif;
     font-size: 1rem;
-    resize: none;
-    min-height: 120px;
-}
-
-#gallery-text:focus {
-    outline: none;
-}
-
-.modal-actions {
-    display: flex;
-    gap: 15px;
-}
-
-.modal-btn {
-    flex: 1;
-    padding: 15px;
-    border-radius: 12px;
-    border: none;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
     cursor: pointer;
-    font-weight: 500;
-    transition: all 0.3s;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    box-shadow: 0 10px 30px rgba(224, 191, 184, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
 }
 
-.modal-btn.confirm {
-    background: var(--rose-gold);
-    color: #1a1a1a;
+.post-button:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 20px 40px rgba(224, 191, 184, 0.5);
+    background: linear-gradient(135deg, #fff 0%, var(--rose-gold) 100%);
 }
 
-.modal-btn.cancel {
-    background: rgba(255, 255, 255, 0.1);
-    color: white;
+.post-button i {
+    font-size: 1.2rem;
+    animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+
+    0%,
+    20%,
+    50%,
+    80%,
+    100% {
+        transform: translateY(0);
+    }
+
+    40% {
+        transform: translateY(-5px);
+    }
+
+    60% {
+        transform: translateY(-3px);
+    }
+}
+
+.upload-label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 15px;
+    padding: 40px;
+    border: 2px dashed rgba(224, 191, 184, 0.2);
+    border-radius: 25px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.upload-label:hover {
+    background: rgba(224, 191, 184, 0.05);
+    border-color: var(--rose-gold);
+    transform: scale(0.98);
+}
+
+.upload-label i {
+    font-size: 3rem;
+    color: var(--rose-gold);
 }
 
 /* Memories List Styles */
@@ -993,6 +1030,65 @@ body::before {
     border-color: var(--rose-gold);
 }
 
+/* Enlarged & Beautified Action Buttons for Mobile */
+.memory-actions {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+}
+
+.action-btn {
+    background: rgba(255, 255, 255, 0.08);
+    /* More visible glass */
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    color: rgba(255, 255, 255, 0.9);
+    width: 44px;
+    /* Larger for thumb tap */
+    height: 44px;
+    /* Larger for thumb tap */
+    border-radius: 50%;
+    cursor: pointer;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+}
+
+.action-btn i {
+    font-size: 1.1rem;
+    /* Clearer icons */
+}
+
+.action-btn:active {
+    transform: scale(0.9);
+    background: rgba(224, 191, 184, 0.3);
+}
+
+.action-btn.toggle-btn {
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+}
+
+.action-btn.delete:hover,
+.action-btn.delete:active {
+    background: rgba(255, 46, 99, 0.3);
+    color: #ff2e63;
+    border-color: rgba(255, 46, 99, 0.5);
+}
+
+.action-btn.toggle-btn i {
+    color: var(--rose-gold);
+}
+
+/* Header spacing for larger buttons */
+.memory-header {
+    min-height: 55px;
+    margin-bottom: 25px;
+}
+
+/* Fix for animation Conflict */
 @keyframes fadeIn {
     from {
         opacity: 0;
