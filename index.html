@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kingdom</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@200;300;400&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- Background Elements -->
+    <div id="love-background">
+        <!-- JS will inject floating hearts here -->
+    </div>
+
+    <!-- Main Content Sections -->
+    <div id="content">
+        <section id="home" class="view active scrollable">
+            <div class="boutique-hero">
+                <!-- Ambient Light Background -->
+                <div id="ambient-light" class="ambient-gradient day"></div>
+
+                <div class="hero-content">
+                    <!-- Date & Time (Thin & Elegant) -->
+                    <div class="boutique-clock">
+                        <div id="digital-date" class="montserrat">TUESDAY, JANUARY 6</div>
+                        <div id="digital-clock" class="montserrat">14:56</div>
+                    </div>
+
+                    <!-- Names (Modern Classic) -->
+                    <div class="names-section">
+                        <h1 class="boutique-names playfair-italic">David & Aviya</h1>
+                        <div class="minimal-divider"></div>
+                    </div>
+
+                    <!-- Subtle Greeting -->
+                    <div class="boutique-greeting montserrat">
+                        Welcome to your sanctuary
+                    </div>
+                </div>
+            </div>
+
+            <div class="home-scroll-sections">
+                <!-- Additional widgets will follow here -->
+            </div>
+        </section>
+        <section id="timeline" class="view">
+            <h1 class="liquid-text">Timeline</h1>
+        </section>
+        <section id="gallery" class="view scrollable">
+            <div class="gallery-container">
+                <!-- Gallery Header Tabs -->
+                <div class="gallery-header">
+                    <div class="gallery-tabs">
+                        <div class="gallery-tab-indicator"></div>
+                        <button class="gallery-tab active" data-gallery-tab="view">צפייה</button>
+                        <button class="gallery-tab" data-gallery-tab="create">יצירה</button>
+                    </div>
+                </div>
+
+                <!-- Gallery Body -->
+                <div class="gallery-body">
+                    <div id="gallery-view" class="gallery-content active">
+                        <div id="memories-list" class="memories-container">
+                            <!-- Memories will be dynamically injected here -->
+                            <div class="gallery-placeholder">
+                                <i class="fa-solid fa-wand-sparkles"></i>
+                                <p>הזיכרונות שלכם יופיעו כאן</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div id="gallery-create" class="gallery-content">
+                        <div class="create-flow">
+                            <!-- Step 1: Upload Zone -->
+                            <div class="upload-zone" id="upload-zone">
+                                <input type="file" id="gallery-upload" multiple accept="image/*" hidden>
+                                <label for="gallery-upload" class="upload-label">
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    <span>בחרו רגעים (עד 5 תמונות)</span>
+                                </label>
+                            </div>
+
+                            <!-- Step 2: Stacked Preview -->
+                            <div class="create-preview-area" id="create-preview-area" style="display: none;">
+                                <div class="preview-header">
+                                    <h3>הזיכרון שלכם</h3>
+                                    <p>גררו לשינוי סדר | לחצו להסרת תמונה</p>
+                                </div>
+                                <div class="images-reorder-list stacked-preview" id="reorder-list">
+                                    <!-- Draggable images injected here -->
+                                </div>
+                                <button class="post-button" id="save-images-btn">שמור ובחר מילים</button>
+                            </div>
+
+                            <!-- Step 3: Text Request Overlay -->
+                            <div id="text-modal" class="gallery-modal" style="display: none;">
+                                <div class="modal-content glass-card">
+                                    <h3>ספרו על הרגע הזה...</h3>
+                                    <div class="text-input-wrapper">
+                                        <textarea id="gallery-text" placeholder="הוסיפו כיתוב מרגש..."
+                                            maxlength="200"></textarea>
+                                        <div class="word-counter"><span id="char-count">0</span>/200</div>
+                                    </div>
+                                    <div class="modal-actions">
+                                        <button class="modal-btn cancel" id="cancel-post">ביטול</button>
+                                        <button class="modal-btn confirm" id="confirm-post">צור זיכרון</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Liquid Glass Navigation -->
+    <nav class="glass-nav">
+        <div class="nav-indicator"></div>
+        <button class="nav-item" data-tab="timeline">
+            <i class="fa-regular fa-calendar"></i>
+        </button>
+        <button class="nav-item active" data-tab="home">
+            <i class="fa-solid fa-house"></i>
+        </button>
+        <button class="nav-item" data-tab="gallery">
+            <i class="fa-solid fa-images"></i>
+        </button>
+    </nav>
+
+    <!-- AI Designing Loader Overlay -->
+    <div id="ai-loader" class="ai-loader">
+        <i class="fa-solid fa-wand-magic-sparkles ai-sparkle"></i>
+        <p>AI Designing Your Memory...</p>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>
